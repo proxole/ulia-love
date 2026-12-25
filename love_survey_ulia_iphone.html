@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffe8f1">
+<title>Любовный опрос 💗</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{
+ min-height:100svh; overflow:hidden; display:grid; place-items:center;
+ padding: max(18px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));
+ color:#793650;
+ background:radial-gradient(circle at 15% 15%,#fff 0,transparent 35%),
+ linear-gradient(145deg,#fff7fa,#ffdce9 55%,#fff0f6);
+}
+#hearts{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.heart{position:absolute;bottom:-40px;color:#f28bb1;opacity:.5;animation:float linear infinite}
+@keyframes float{to{transform:translateY(-115svh) rotate(25deg);opacity:0}}
+.card{
+ position:relative;z-index:1;width:min(100%,520px);min-height: min(590px, calc(100svh - 36px));
+ padding:clamp(28px,7vw,48px) 22px;border:1px solid #ffd0e1;border-radius:28px;
+ background:rgba(255,255,255,.9);box-shadow:0 18px 55px #a8326820;
+ display:flex;align-items:center;justify-content:center;text-align:center;
+}
+.screen{width:100%}
+[hidden]{display:none!important}
+.eyebrow,.step{font-size:11px;font-weight:800;letter-spacing:2px;color:#d36d96;margin-bottom:18px}
+h1{font-family:Georgia,serif;font-size:clamp(30px,8vw,43px);line-height:1.13;color:#a83268;margin:0 0 16px}
+p{font-size:17px;line-height:1.5;color:#85516a;margin:0 auto 26px;max-width:390px}
+button{
+ -webkit-appearance:none;appearance:none;border:0;border-radius:999px;
+ min-height:54px;padding:14px 26px;font-size:17px;font-weight:800;
+ touch-action:manipulation;cursor:pointer;box-shadow:0 8px 20px #c34a7925;
+}
+.primary,.yes{color:#fff;background:linear-gradient(135deg,#ff80ad,#e94c8b)}
+.primary{width:min(100%,280px)}
+.answers{display:flex;justify-content:center;align-items:center;gap:14px;min-height:78px;position:relative}
+.answers button{width:min(42%,150px)}
+.no{background:#f3e7ed;color:#88536a;position:fixed;z-index:4;left:58%;top:65%;transition:left .08s,top .08s}
+.second-yes{background:linear-gradient(135deg,#ff5f9e,#c52c70);color:white;font-size:25px;min-width:190px;max-width:100%;font-weight:950}
+.hint{font-size:12px;color:#b47a91;margin-top:22px}
+.modal{position:fixed;z-index:10;inset:0;display:none;place-items:center;padding:20px;background:#542238aa}
+.modal.show{display:grid}
+.modal-box{width:min(100%,480px);padding:34px 22px;border-radius:26px;background:#fff8fb;text-align:center;border:2px solid #ffc5dc;box-shadow:0 20px 70px #3a102c55}
+.modal-box h2{font: bold clamp(28px,7vw,39px) Georgia,serif;color:#b12f6b;margin:8px 0 15px}
+.modal-box p{margin-bottom:22px}
+.big-heart{font-size:52px}
+@media(max-height:650px){.card{min-height:calc(100svh - 28px);padding-top:22px;padding-bottom:22px}p{margin-bottom:18px}.hint{margin-top:12px}}
+</style>
+</head>
+<body>
+<div id="hearts" aria-hidden="true"></div>
+<main class="card">
+ <section class="screen" id="intro">
+  <div class="eyebrow">ТОЛЬКО ДЛЯ ОДНОЙ ОСОБЕННОЙ 💌</div>
+  <h1>У меня к тебе кое-что важное…</h1>
+  <p>Приглашаю тебя пройти маленький любовный опрос. Обещаю, здесь есть правильные ответы 😉</p>
+  <button class="primary" id="begin" type="button">Начать опрос 💗</button>
+ </section>
+ <section class="screen" id="question1" hidden>
+  <div class="step">ВОПРОС 1 ИЗ 2</div>
+  <h1>Ты любишь меня?</h1>
+  <p>Подумай хорошенько… хотя ответ я уже знаю ❤️</p>
+  <div class="answers">
+   <button class="yes" id="yes1" type="button">Да 💕</button>
+  </div>
+  <button class="no" id="no1" type="button">Нет 🙈</button>
+  <div class="hint">Попробуй нажать «Нет»… если получится 😏</div>
+ </section>
+ <section class="screen" id="question2" hidden>
+  <div class="step">ВОПРОС 2 ИЗ 2</div>
+  <h1>Готова ли ты выйти за меня замуж?</h1>
+  <p>Это самый важный вопрос. Тут есть только один ответ…</p>
+  <button class="second-yes" id="yes2" type="button">ДА</button>
+  <div class="hint">Нажми, когда будешь готова 💍</div>
+ </section>
+</main>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+ <div class="modal-box">
+  <div class="big-heart">💖</div>
+  <h2 id="modalTitle">Спасибо за твои ответы!</h2>
+  <p>Теперь <strong>УЛЯ</strong> — моя самая любимая девочка, и официально будет моей будущей женой! 💍<br><br>Я очень тебя люблю! ❤️</p>
+  <button class="primary" id="close" type="button">Я тоже тебя люблю 💗</button>
+ </div>
+</div>
+<script>
+(function(){
+ const $=id=>document.getElementById(id);
+ function show(id){['intro','question1','question2'].forEach(s=>$(s).hidden=s!==id)}
+ $('begin').addEventListener('click',()=>show('question1'));
+ $('yes1').addEventListener('click',()=>show('question2'));
+
+ // При любом касании/нажатии «Нет» мгновенно перемещается в случайное место экрана.
+ const no=$('no1');
+ function teleport(ev){
+   if($('question1').hidden)return;
+   if(ev){ev.preventDefault();ev.stopPropagation()}
+   const pad=14, w=no.offsetWidth, h=no.offsetHeight;
+   const maxX=Math.max(pad,window.innerWidth-w-pad);
+   const maxY=Math.max(pad,window.innerHeight-h-pad);
+   let x=pad+Math.random()*(maxX-pad);
+   let y=pad+Math.random()*(maxY-pad);
+   const yes=$('yes1').getBoundingClientRect();
+   // Не размещаем кнопку поверх ответа «Да».
+   for(let i=0;i<12;i++){
+     const overlaps=x<yes.right+20&&x+w>yes.left-20&&y<yes.bottom+20&&y+h>yes.top-20;
+     if(!overlaps)break;
+     x=pad+Math.random()*(maxX-pad);y=pad+Math.random()*(maxY-pad);
+   }
+   no.style.left=x+'px';no.style.top=y+'px';
+ }
+ no.addEventListener('pointerdown',teleport);
+ no.addEventListener('click',teleport);
+ no.addEventListener('touchstart',teleport,{passive:false});
+
+ let scale=1, growTimer=null;
+ $('yes1').addEventListener('click',()=>{
+   show('question2');scale=1;
+   $('yes2').style.transform='scale(1)';
+   clearInterval(growTimer);
+   growTimer=setInterval(()=>{
+     if($('question2').hidden||$('modal').classList.contains('show'))return;
+     scale=Math.min(scale+.045,2.1);
+     $('yes2').style.transform='scale('+scale+')';
+   },500);
+ });
+ $('yes2').addEventListener('click',()=>{$('modal').classList.add('show');clearInterval(growTimer)});
+ $('close').addEventListener('click',()=>$('modal').classList.remove('show'));
+ $('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').classList.remove('show')});
+
+ for(let i=0;i<16;i++){
+   const h=document.createElement('span');h.className='heart';h.textContent=i%2?'♡':'♥';
+   h.style.left=Math.random()*100+'%';h.style.animationDelay=Math.random()*8+'s';
+   h.style.animationDuration=7+Math.random()*7+'s';h.style.fontSize=14+Math.random()*18+'px';
+   $('hearts').appendChild(h);
+ }
+})();
+</script>
+</body>
+</html>
